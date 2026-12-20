@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
@@ -48,10 +49,13 @@ public class ThemeChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void applyCarvers(WorldGenRegion region, long seed, RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk) {}
+    public void applyCarvers(WorldGenRegion region, long seed, RandomState randomState,
+                             BiomeManager biomeManager, StructureManager structureManager,
+                             ChunkAccess chunk, GenerationStep.Carving carving) {}
 
     @Override
-    public void buildSurface(WorldGenRegion region, StructureManager structureManager, RandomState randomState, ChunkAccess chunk) {}
+    public void buildSurface(WorldGenRegion region, StructureManager structureManager,
+                             RandomState randomState, ChunkAccess chunk) {}
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion region) {}
@@ -67,11 +71,12 @@ public class ThemeChunkGenerator extends ChunkGenerator {
 
     @Override
     public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
-        // Пустая реализация — метод требуется для абстрактного ChunkGenerator
+        // требуется абстрактным ChunkGenerator
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
+                                                       StructureManager structureManager, ChunkAccess chunk) {
         LevelChunkSection[] sections = chunk.getSections();
 
         for (int i = 0; i < sections.length; i++) {
