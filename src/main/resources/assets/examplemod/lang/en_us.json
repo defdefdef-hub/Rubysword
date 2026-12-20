@@ -3,7 +3,7 @@
   "block.examplemod.example_block": "Example Block",
   "item.examplemod.example_item": "Example Item",
   "item.examplemod.ruby_sword": "Ruby Sword",
-
+  "item.examplemod.portal_gun": "Portal Gun"
   "examplemod.configuration.title": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
