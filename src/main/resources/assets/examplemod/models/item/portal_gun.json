@@ -1,8 +1,0 @@
-json
-6 строк
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "examplemod:item/portal_gun"
-  }
-}
