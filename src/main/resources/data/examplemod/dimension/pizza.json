@@ -6,8 +6,8 @@
       "type": "minecraft:fixed",
       "biome": "minecraft:plains"
     },
-    "top_block": "minecraft:red_wool",
-    "filler_block": "minecraft:yellow_wool",
-    "ore_block": "minecraft:orange_wool"
+    "top_block": { "Name": "minecraft:red_wool" },
+    "filler_block": { "Name": "minecraft:yellow_wool" },
+    "ore_block": { "Name": "minecraft:orange_wool" }
   }
 }

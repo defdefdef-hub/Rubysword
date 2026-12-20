@@ -6,8 +6,8 @@
       "type": "minecraft:fixed",
       "biome": "minecraft:plains"
     },
-    "top_block": "minecraft:redstone_block",
-    "filler_block": "minecraft:stone",
-    "ore_block": "minecraft:redstone_ore"
+    "top_block": { "Name": "minecraft:redstone_block" },
+    "filler_block": { "Name": "minecraft:stone" },
+    "ore_block": { "Name": "minecraft:redstone_ore" }
   }
 }
