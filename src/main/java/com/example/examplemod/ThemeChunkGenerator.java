@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class ThemeChunkGenerator extends ChunkGenerator {
@@ -63,6 +64,11 @@ public class ThemeChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getMinY() { return -64; }
+
+    @Override
+    public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
+        // Пустая реализация — метод требуется для абстрактного ChunkGenerator
+    }
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
