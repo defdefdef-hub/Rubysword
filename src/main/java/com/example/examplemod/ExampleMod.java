@@ -3,10 +3,6 @@ package com.example.examplemod;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -20,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -43,8 +41,10 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -69,6 +69,8 @@ public class ExampleMod {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
 
     public static final DeferredBlock<Block> EXAMPLE_BLOCK =
             BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -93,6 +95,12 @@ public class ExampleMod {
     public static final DeferredItem<BlockItem> PORTAL_BLOCK_ITEM =
             ITEMS.registerSimpleBlockItem("portal_block", PORTAL_BLOCK);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SmithNpcEntity>> SMITH_NPC =
+            ENTITY_TYPES.register("smith_npc", () -> EntityType.Builder
+                    .of(SmithNpcEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.8F)
+                    .build("smith_npc"));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB =
             CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.examplemod"))
@@ -112,11 +120,14 @@ public class ExampleMod {
     public ExampleMod(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerPayloads);
+        modEventBus.addListener(this::registerEntityAttributes);
+        modEventBus.addListener(this::registerEntityRenderers);
 
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         CHUNK_GENERATORS.register(modEventBus);
+        ENTITY_TYPES.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
         modEventBus.addListener(this::addCreative);
@@ -131,6 +142,15 @@ public class ExampleMod {
         }
         LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+    }
+
+    private void registerEntityAttributes(EntityAttributeCreationEvent event) {
+        event.put(SMITH_NPC.get(), SmithNpcEntity.createAttributes().build());
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SMITH_NPC.get(), SmithNpcRenderer::new);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -182,45 +202,6 @@ public class ExampleMod {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public static class PortalGunScreen extends Screen {
-        private EditBox dimensionField;
-
-        public PortalGunScreen() {
-            super(Component.literal("Портальная пушка"));
-        }
-
-        @Override
-        protected void init() {
-            int cx = this.width / 2;
-            int cy = this.height / 2;
-
-            this.dimensionField = new EditBox(this.font, cx - 100, cy - 20, 200, 20, Component.literal("Измерение"));
-            this.dimensionField.setMaxLength(64);
-            this.addRenderableWidget(this.dimensionField);
-
-            this.addRenderableWidget(Button.builder(Component.literal("Телепорт"), b -> {
-                String text = this.dimensionField.getValue().trim().toLowerCase();
-                if (!text.isEmpty()) {
-                    PacketDistributor.sendToServer(new PortalRequestPayload(text));
-                    this.onClose();
-                }
-            }).bounds(cx - 60, cy + 10, 120, 20).build());
-        }
-
-        @Override
-        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
-            guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 50, 0xFFFFFF);
-        }
-
-        @Override
-        public boolean isPauseScreen() {
-            return false;
-        }
-    }
-
     public record PortalRequestPayload(String dimension) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<PortalRequestPayload> TYPE =
                 new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "portal_request"));
@@ -250,22 +231,4 @@ public class ExampleMod {
     }
 
     public static class DimensionManager {
-        private static final Map<String, ResourceKey<Level>> CACHE = new HashMap<>();
-
-        public static ResourceKey<Level> keyFor(String word) {
-            return CACHE.computeIfAbsent(word, w ->
-                    ResourceKey.create(Registries.DIMENSION,
-                            ResourceLocation.fromNamespaceAndPath(MODID, "dim_" + w)));
-        }
-
-        public static ServerLevel getOrCreate(MinecraftServer server, String word) {
-            if (word.equals("overworld")) return server.overworld();
-            if (word.equals("nether")) return server.getLevel(Level.NETHER);
-            if (word.equals("end")) return server.getLevel(Level.END);
-
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MODID, word);
-            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-            return server.getLevel(key);
-        }
-    }
-}
+        private static final Map<String

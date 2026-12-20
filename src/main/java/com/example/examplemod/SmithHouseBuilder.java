@@ -2,16 +2,18 @@ package com.example.examplemod;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.AABB;
 
 public final class SmithHouseBuilder {
 
@@ -28,8 +30,9 @@ public final class SmithHouseBuilder {
         if (!level.getBlockState(markerChest).is(Blocks.CHEST)) {
             buildShell(level, floorBase);
             placeGarageLoot(level, floorBase);
-            placeFamilySigns(level, floorBase, family);
         }
+
+        spawnSmithFamily(level, floorBase, family);
 
         BlockPos spawnPos = floorBase.offset(-3, 1, 0);
         return new BuildResult(spawnPos, family);
@@ -76,13 +79,40 @@ public final class SmithHouseBuilder {
 
         BlockEntity be = level.getBlockEntity(chestPos);
         if (be instanceof ChestBlockEntity chest) {
-            Item gun = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("examplemod", "portal_gun"));
+            Item gun = BuiltInRegistries.ITEM
+                    .getOptional(ResourceLocation.fromNamespaceAndPath(ExampleMod.MODID, "portal_gun"))
+                    .orElse(Items.COMPASS);
             chest.setItem(0, new ItemStack(gun, 1));
-            chest.setItem(1, new ItemStack(Blocks.TORCH, 16));
+            chest.setItem(1, new ItemStack(Items.TORCH, 16));
             chest.setChanged();
         }
     }
 
+    private static void spawnSmithFamily(ServerLevel level, BlockPos base, SmithFamilyData.Family family) {
+        var existing = level.getEntitiesOfClass(
+                SmithNpcEntity.class,
+                new AABB(base.offset(-7, 0, -6), base.offset(7, 4, 6))
+        );
+        if (!existing.isEmpty()) {
+            return;
+        }
+
+        spawnOne(level, base.offset(-2, 1, -3), family.universeCode(), "rick", family.rick());
+        spawnOne(level, base.offset(-4, 1, -3), family.universeCode(), "morty", family.morty());
+        spawnOne(level, base.offset(-2, 1, 3), family.universeCode(), "beth", family.beth());
+        spawnOne(level, base.offset(-4, 1, 3), family.universeCode(), "jerry", family.jerry());
+        spawnOne(level, base.offset(-5, 1, 0), family.universeCode(), "summer", family.summer());
+    }
+
+    private static void spawnOne(ServerLevel level, BlockPos pos, String code, String role, String name) {
+        SmithNpcEntity npc = ExampleMod.SMITH_NPC.get().create(level);
+        if (npc == null) return;
+        npc.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        npc.configureFamilyMember(code, role, name);
+        level.addFreshEntity(npc);
+    }
+
+    @SuppressWarnings("unused")
     private static void placeFamilySigns(ServerLevel level, BlockPos base, SmithFamilyData.Family family) {
         BlockPos signPos = base.offset(-1, 1, -3);
         level.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
