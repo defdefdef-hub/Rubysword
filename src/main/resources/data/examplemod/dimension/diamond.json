@@ -6,8 +6,8 @@
       "type": "minecraft:fixed",
       "biome": "minecraft:plains"
     },
-    "top_block": { "Name": "minecraft:diamond_block", "properties": {} },
-    "filler_block": { "Name": "minecraft:stone", "properties": {} },
-    "ore_block": { "Name": "minecraft:diamond_ore", "properties": {} }
+    "top_block": "minecraft:diamond_block",
+    "filler_block": "minecraft:deepslate",
+    "ore_block": "minecraft:diamond_ore"
   }
 }
