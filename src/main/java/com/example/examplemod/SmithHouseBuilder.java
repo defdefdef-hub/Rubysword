@@ -2,6 +2,7 @@ package com.example.examplemod;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 
 public final class SmithHouseBuilder {
@@ -89,9 +89,11 @@ public final class SmithHouseBuilder {
     }
 
     private static void spawnSmithFamily(ServerLevel level, BlockPos base, SmithFamilyData.Family family) {
+        BlockPos min = base.offset(-7, 0, -6);
+        BlockPos max = base.offset(7, 4, 6);
         var existing = level.getEntitiesOfClass(
                 SmithNpcEntity.class,
-                new AABB(base.offset(-7, 0, -6), base.offset(7, 4, 6))
+                new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1)
         );
         if (!existing.isEmpty()) {
             return;
