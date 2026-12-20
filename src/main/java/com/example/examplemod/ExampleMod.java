@@ -5,7 +5,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
@@ -43,7 +42,6 @@ public class ExampleMod {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB =
             CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.examplemod"))
-                    .withTabsBefore(CreativeModeTabs.COMBAT)
                     .icon(() -> UNIVERSE_SCANNER.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(UNIVERSE_SCANNER.get());

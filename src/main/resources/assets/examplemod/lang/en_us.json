@@ -1,5 +1,6 @@
 {
   "itemGroup.examplemod": "Rick's Stuff Addon",
   "entity.examplemod.smith_npc": "Smith Family Member",
-  "item.examplemod.universe_scanner": "Universe Scanner"
+  "item.examplemod.universe_scanner": "Universe Scanner",
+  "item.examplemod.rick_blaster": "Rick's Laser Blaster"
 }
