@@ -96,13 +96,13 @@ Example mod description.
 [[dependencies.examplemod]]
     modId="ricks_stuff"
     type="optional"
-    versionRange="[1.0,)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.examplemod]]
     modId="infinity"
     type="optional"
-    versionRange="[1.0,)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"

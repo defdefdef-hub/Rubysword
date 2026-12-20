@@ -1,4 +1,5 @@
 {
   "itemGroup.examplemod": "Rick's Stuff Addon",
-  "entity.examplemod.smith_npc": "Smith Family Member"
+  "entity.examplemod.smith_npc": "Smith Family Member",
+  "item.examplemod.universe_scanner": "Universe Scanner"
 }
