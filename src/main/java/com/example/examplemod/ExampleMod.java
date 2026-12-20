@@ -1,6 +1,7 @@
 package com.example.examplemod;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -65,6 +67,8 @@ public class ExampleMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS =
+            DeferredRegister.create(Registries.CHUNK_GENERATOR, MODID);
 
     public static final DeferredBlock<Block> EXAMPLE_BLOCK =
             BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -73,12 +77,10 @@ public class ExampleMod {
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item",
             new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
-    // Рубиновый меч (можно оставить или удалить)
     public static final DeferredItem<Item> RUBY_SWORD = ITEMS.register("ruby_sword",
             () -> new SwordItem(Tiers.DIAMOND, new Item.Properties().attributes(
                     SwordItem.createAttributes(Tiers.DIAMOND, 6, -2.4f))));
 
-    // Портальная пушка
     public static final DeferredItem<Item> PORTAL_GUN = ITEMS.register("portal_gun",
             () -> new PortalGunItem(new Item.Properties().stacksTo(1)));
 
@@ -93,6 +95,10 @@ public class ExampleMod {
                         output.accept(PORTAL_GUN.get());
                     }).build());
 
+    static {
+        CHUNK_GENERATORS.register("theme", () -> ThemeChunkGenerator.CODEC);
+    }
+
     public ExampleMod(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerPayloads);
@@ -100,6 +106,7 @@ public class ExampleMod {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        CHUNK_GENERATORS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
         modEventBus.addListener(this::addCreative);
@@ -131,7 +138,6 @@ public class ExampleMod {
         LOGGER.info("HELLO from server starting");
     }
 
-    // ---------- СЕТЬ ----------
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(
@@ -139,6 +145,11 @@ public class ExampleMod {
                 PortalRequestPayload.STREAM_CODEC,
                 PortalRequestHandler::handle
         );
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static void openPortalGui() {
+        Minecraft.getInstance().setScreen(new PortalGunScreen());
     }
 
     // ---------- ВЛОЖЕННЫЕ КЛАССЫ ----------
@@ -244,11 +255,13 @@ public class ExampleMod {
         }
 
         public static ServerLevel getOrCreate(MinecraftServer server, String word) {
-            ResourceKey<Level> key = keyFor(word);
-            ServerLevel level = server.getLevel(key);
-            if (level != null) return level;
-            // TODO: реальное создание измерения — следующий этап
-            return null;
+            if (word.equals("overworld")) return server.overworld();
+            if (word.equals("nether")) return server.getLevel(Level.NETHER);
+            if (word.equals("end")) return server.getLevel(Level.END);
+
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MODID, word);
+            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+            return server.getLevel(key);
         }
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "examplemod:theme",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:plains"
+    },
+    "top_block": "minecraft:red_wool",
+    "filler_block": "minecraft:yellow_wool",
+    "ore_block": "minecraft:orange_wool"
+  }
+}
