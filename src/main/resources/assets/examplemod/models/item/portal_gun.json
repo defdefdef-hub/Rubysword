@@ -1,0 +1,138 @@
+{
+  "credit": "Rick and Morty Portal Gun 3D Model for NeoForge 1.21.1",
+  "textures": {
+    "layer0": "examplemod:item/portal_gun",
+    "particle": "examplemod:item/portal_gun"
+  },
+  "elements": [
+    {
+      "name": "main_body",
+      "from": [6.5, 6.5, 4.0],
+      "to": [9.5, 9.5, 12.5],
+      "faces": {
+        "north": { "uv": [0, 0, 3, 3], "texture": "#layer0" },
+        "east": { "uv": [0, 3, 8.5, 6], "texture": "#layer0" },
+        "south": { "uv": [3, 0, 6, 3], "texture": "#layer0" },
+        "west": { "uv": [0, 6, 8.5, 9], "texture": "#layer0" },
+        "up": { "uv": [8.5, 0, 11.5, 8.5], "texture": "#layer0" },
+        "down": { "uv": [11.5, 0, 14.5, 8.5], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "top_rail",
+      "from": [7.25, 9.5, 5.0],
+      "to": [8.75, 10.5, 11.5],
+      "faces": {
+        "north": { "uv": [15, 0, 16.5, 1], "texture": "#layer0" },
+        "east": { "uv": [15, 1, 21.5, 2], "texture": "#layer0" },
+        "south": { "uv": [15, 2, 16.5, 3], "texture": "#layer0" },
+        "west": { "uv": [15, 3, 21.5, 4], "texture": "#layer0" },
+        "up": { "uv": [15, 4, 16.5, 10.5], "texture": "#layer0" },
+        "down": { "uv": [15, 10.5, 16.5, 17], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "energy_tube_top",
+      "from": [7.5, 10.5, 6.0],
+      "to": [8.5, 11.5, 10.5],
+      "shade": false,
+      "faces": {
+        "north": { "uv": [25, 6, 26, 7], "texture": "#layer0" },
+        "east": { "uv": [25, 7, 29.5, 8], "texture": "#layer0" },
+        "south": { "uv": [25, 8, 26, 9], "texture": "#layer0" },
+        "west": { "uv": [25, 9, 29.5, 10], "texture": "#layer0" },
+        "up": { "uv": [25, 10, 26, 14.5], "texture": "#layer0" },
+        "down": { "uv": [26, 10, 27, 14.5], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "barrel_ring",
+      "from": [7.0, 7.0, 1.5],
+      "to": [9.0, 9.0, 4.0],
+      "faces": {
+        "north": { "uv": [18, 5, 20, 7], "texture": "#layer0" },
+        "east": { "uv": [18, 7, 20.5, 9], "texture": "#layer0" },
+        "south": { "uv": [20, 5, 22, 7], "texture": "#layer0" },
+        "west": { "uv": [18, 9, 20.5, 11], "texture": "#layer0" },
+        "up": { "uv": [22, 5, 24, 7.5], "texture": "#layer0" },
+        "down": { "uv": [22, 7.5, 24, 10], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "portal_core_glass",
+      "from": [6.9, 6.9, 1.1],
+      "to": [9.1, 9.1, 1.5],
+      "shade": false,
+      "faces": {
+        "north": { "uv": [24, 0, 26.2, 2.2], "texture": "#layer0" },
+        "east": { "uv": [24, 2.5, 24.5, 4.7], "texture": "#layer0" },
+        "west": { "uv": [25, 2.5, 25.5, 4.7], "texture": "#layer0" },
+        "up": { "uv": [26, 2.5, 28.2, 3.0], "texture": "#layer0" },
+        "down": { "uv": [26, 3.5, 28.2, 4.0], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [7.2, 3.5, 9.5],
+      "to": [8.8, 7.0, 11.7],
+      "rotation": { "angle": 22.5, "axis": "x", "origin": [8.0, 6.5, 10.6] },
+      "faces": {
+        "north": { "uv": [0, 10, 1.6, 13.5], "texture": "#layer0" },
+        "east": { "uv": [2, 10, 4.2, 13.5], "texture": "#layer0" },
+        "south": { "uv": [4.5, 10, 6.1, 13.5], "texture": "#layer0" },
+        "west": { "uv": [6.5, 10, 8.7, 13.5], "texture": "#layer0" },
+        "down": { "uv": [9, 10, 10.6, 12.2], "texture": "#layer0" }
+      }
+    },
+    {
+      "name": "display_screen_back",
+      "from": [6.6, 9.3, 7.5],
+      "to": [9.4, 9.7, 9.0],
+      "faces": {
+        "north": { "uv": [12, 15, 14.8, 15.4], "texture": "#layer0" },
+        "east": { "uv": [12, 15.4, 13.5, 15.8], "texture": "#layer0" },
+        "south": { "uv": [12, 15.8, 14.8, 16.2], "texture": "#layer0" },
+        "west": { "uv": [12, 16.2, 13.5, 16.6], "texture": "#layer0" },
+        "up": { "uv": [12, 17, 14.8, 18.5], "texture": "#layer0" },
+        "down": { "uv": [12, 18.5, 14.8, 20], "texture": "#layer0" }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 4.0, 1.5],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 4.0, 1.5],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 180, 0],
+      "translation": [2.5, 3.2, -4.5],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 180, 0],
+      "translation": [-2.5, 3.2, -4.5],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3.0, 0],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "gui": {
+      "rotation": [22, 135, -5],
+      "translation": [0, 1.0, 0],
+      "scale": [1.1, 1.1, 1.1]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 1.0, 0],
+      "scale": [0.8, 0.8, 0.8]
+    }
+  }
+}

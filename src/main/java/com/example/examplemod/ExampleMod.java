@@ -231,4 +231,22 @@ public class ExampleMod {
     }
 
     public static class DimensionManager {
-        private static final Map<String
+        private static final Map<String, ResourceKey<Level>> CACHE = new HashMap<>();
+
+        public static ResourceKey<Level> keyFor(String word) {
+            return CACHE.computeIfAbsent(word, w ->
+                    ResourceKey.create(Registries.DIMENSION,
+                            ResourceLocation.fromNamespaceAndPath(MODID, "dim_" + w)));
+        }
+
+        public static ServerLevel getOrCreate(MinecraftServer server, String word) {
+            if (word.equals("overworld")) return server.overworld();
+            if (word.equals("nether")) return server.getLevel(Level.NETHER);
+            if (word.equals("end")) return server.getLevel(Level.END);
+
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MODID, word);
+            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+            return server.getLevel(key);
+        }
+    }
+}
