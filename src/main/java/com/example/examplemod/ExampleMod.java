@@ -39,9 +39,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -84,6 +84,15 @@ public class ExampleMod {
     public static final DeferredItem<Item> PORTAL_GUN = ITEMS.register("portal_gun",
             () -> new PortalGunItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredBlock<Block> PORTAL_BLOCK = BLOCKS.register("portal_block",
+            () -> new AnimatedPortalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GREEN)
+                    .noCollission()
+                    .noOcclusion()
+                    .lightLevel(state -> 11), "c-137"));
+    public static final DeferredItem<BlockItem> PORTAL_BLOCK_ITEM =
+            ITEMS.registerSimpleBlockItem("portal_block", PORTAL_BLOCK);
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB =
             CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.examplemod"))
@@ -93,6 +102,7 @@ public class ExampleMod {
                         output.accept(EXAMPLE_ITEM.get());
                         output.accept(RUBY_SWORD.get());
                         output.accept(PORTAL_GUN.get());
+                        output.accept(PORTAL_BLOCK_ITEM.get());
                     }).build());
 
     static {
@@ -126,6 +136,7 @@ public class ExampleMod {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);
+            event.accept(PORTAL_BLOCK_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(RUBY_SWORD);
@@ -151,8 +162,6 @@ public class ExampleMod {
     public static void openPortalGui() {
         Minecraft.getInstance().setScreen(new PortalGunScreen());
     }
-
-    // ---------- ВЛОЖЕННЫЕ КЛАССЫ ----------
 
     public static class PortalGunItem extends Item {
         public PortalGunItem(Properties properties) {
@@ -234,12 +243,7 @@ public class ExampleMod {
                 if (!(context.player() instanceof ServerPlayer player)) return;
 
                 String word = payload.dimension();
-                ServerLevel level = DimensionManager.getOrCreate(player.server, word);
-                if (level == null) {
-                    player.sendSystemMessage(Component.literal("Измерение ещё не готово: " + word));
-                    return;
-                }
-                player.teleportTo(level, 0, 100, 0, player.getYRot(), player.getXRot());
+                PortalDestinationRouter.teleport(player, word);
                 player.sendSystemMessage(Component.literal("Телепорт: " + word));
             });
         }
